@@ -16,6 +16,9 @@ const taskCategoryEl = document.querySelector('#taskCategory');
 const taskPriorityEl = document.querySelector('#taskPriority');
 const taskDueDateEl = document.querySelector('#taskDueDate');
 
+// Tombol hapus semua tugas selesai
+const deleteCompletedBtn = document.querySelector('#deleteCompletedBtn');
+
 const submitButton = taskFormEl.querySelector('button[type="submit"]');
 
 // State aplikasi
@@ -174,7 +177,7 @@ const resetEditForm = () => {
     cancelButton.hidden = true;
 };
 
-// Menghapus tugas
+// Menghapus satu tugas
 const deleteTask = async (id) => {
     const konfirmasi = confirm(
         'Apakah kamu yakin ingin menghapus tugas ini?'
@@ -200,6 +203,58 @@ const deleteTask = async (id) => {
         if (currentEditingId === id) {
             resetEditForm();
         }
+
+        await loadTasks();
+
+    } catch (error) {
+        alert(error.message);
+        console.error(error);
+    }
+};
+
+// MENGHAPUS SEMUA TUGAS SELESAI
+const deleteCompletedTasks = async () => {
+    const completedCount = currentTasks.filter(
+        task => Number(task.is_done) === 1
+    ).length;
+
+    if (completedCount === 0) {
+        alert('Tidak ada tugas selesai yang bisa dihapus.');
+        return;
+    }
+
+    const konfirmasi = confirm(
+        `Apakah kamu yakin ingin menghapus ${completedCount} tugas yang sudah selesai?`
+    );
+
+    if (!konfirmasi) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API_BASE}/completed`, {
+            method: 'DELETE'
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.pesan || 'Gagal menghapus semua tugas selesai.'
+            );
+        }
+
+        if (currentEditingId !== null) {
+            const deletedTask = currentTasks.find(
+                task => task.id === currentEditingId
+            );
+
+            if (deletedTask && Number(deletedTask.is_done) === 1) {
+                resetEditForm();
+            }
+        }
+
+        alert(result.pesan);
 
         await loadTasks();
 
@@ -310,10 +365,12 @@ taskFormEl.addEventListener('submit', async (event) => {
 // Event tombol batal edit
 cancelButton.addEventListener('click', resetEditForm);
 
+// Event tombol hapus semua tugas selesai
+deleteCompletedBtn.addEventListener('click', deleteCompletedTasks);
+
 // Event pencarian dan filter
 searchInputEl.addEventListener('input', filterTasks);
 statusFilterEl.addEventListener('change', filterTasks);
 
 // Memuat data saat halaman dibuka
 loadTasks();
- 

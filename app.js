@@ -1,3 +1,4 @@
+
 require('dotenv').config();
 const path = require('path');
 const express = require('express');
@@ -19,17 +20,17 @@ const ALLOWED_PRIORITIES = [
     'Rendah'
 ];
 
-// Middleware wajib
+// Middleware
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Helper Validasi ID Numerik Positif
+// Helper validasi ID
 const parseValidId = (rawId) => {
     const id = Number(rawId);
     return Number.isInteger(id) && id > 0 ? id : null;
 };
 
-// Helper Validasi Tanggal Format YYYY-MM-DD
+// Helper validasi tanggal
 const normalizeDate = (rawDate) => {
     if (!rawDate || String(rawDate).trim() === '') return null;
 
@@ -37,7 +38,7 @@ const normalizeDate = (rawDate) => {
     return /^\d{4}-\d{2}-\d{2}$/.test(str) ? str : undefined;
 };
 
-// Helper Ringkasan Statistik
+// Helper ringkasan statistik
 const getTaskSummary = async () => {
     const [rows] = await db.execute(
         `SELECT COUNT(*) AS total,
@@ -55,7 +56,7 @@ const getTaskSummary = async () => {
     };
 };
 
-// [READ ALL] GET /api/tasks?q=...&status=all|active|done
+// [READ ALL] GET /api/tasks
 app.get('/api/tasks', async (req, res) => {
     try {
         const q = (req.query.q || '').trim();
@@ -77,7 +78,7 @@ app.get('/api/tasks', async (req, res) => {
             params.push(1);
         }
 
-        const whereClause = conditions.length > 0
+        const whereClause = conditions.length
             ? `WHERE ${conditions.join(' AND ')}`
             : '';
 
@@ -109,7 +110,7 @@ app.get('/api/tasks', async (req, res) => {
         });
     }
 });
- 
+
 // [READ ONE] GET /api/tasks/:id
 app.get('/api/tasks/:id', async (req, res) => {
     const id = parseValidId(req.params.id);
@@ -321,6 +322,31 @@ app.put('/api/tasks/:id', async (req, res) => {
     }
 });
 
+// [DELETE ALL COMPLETED] DELETE /api/tasks/completed
+// Harus diletakkan sebelum DELETE berdasarkan ID
+app.delete('/api/tasks/completed', async (req, res) => {
+    try {
+        const [result] = await db.execute(
+            'DELETE FROM tasks WHERE is_done = ?',
+            [1]
+        );
+
+        return res.status(200).json({
+            sukses: true,
+            pesan: `${result.affectedRows} tugas selesai berhasil dihapus.`,
+            total_dihapus: result.affectedRows
+        });
+
+    } catch (err) {
+        console.error('DELETE /api/tasks/completed error:', err);
+
+        return res.status(500).json({
+            sukses: false,
+            pesan: 'Gagal menghapus semua tugas selesai.'
+        });
+    }
+});
+
 // [DELETE] DELETE /api/tasks/:id
 app.delete('/api/tasks/:id', async (req, res) => {
     const id = parseValidId(req.params.id);
@@ -360,7 +386,7 @@ app.delete('/api/tasks/:id', async (req, res) => {
     }
 });
 
-// Penanganan JSON Rusak (Malformed Body)
+// Penanganan JSON rusak
 app.use((err, req, res, next) => {
     if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
         return res.status(400).json({
@@ -380,6 +406,7 @@ app.use('/api', (req, res) => {
     });
 });
 
+// Menjalankan server
 app.listen(PORT, () => {
     console.log(`Server TaskFlow API aktif pada http://localhost:${PORT}`);
 });
