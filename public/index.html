@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow - Pengelola Tugas Kuliah</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/app.js" defer></script>
+</head>
+<body>
+
+    <header class="header">
+        <div class="container">
+            <h1>TaskFlow</h1>
+            <p>Pengelola Tugas Kuliah</p>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- Statistik Tugas -->
+        <section class="summary">
+            <div class="summary-card">
+                <h3>Total Tugas</h3>
+                <p id="totalTasks">0</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Belum Selesai</h3>
+                <p id="activeTasks">0</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Selesai</h3>
+                <p id="doneTasks">0</p>
+            </div>
+        </section>
+
+        <!-- Form Tambah Tugas -->
+        <section class="task-section">
+            <div class="section-header">
+                <h2>Tambah Tugas</h2>
+            </div>
+
+            <form id="taskForm">
+                <input
+                    type="text"
+                    id="taskTitle"
+                    placeholder="Nama tugas"
+                    required
+                    minlength="3"
+                    maxlength="150"
+                >
+
+                <select id="taskCategory">
+                    <option value="Kuliah">Kuliah</option>
+                    <option value="Praktikum">Praktikum</option>
+                    <option value="Proyek UAS">Proyek UAS</option>
+                    <option value="Pribadi">Pribadi</option>
+                </select>
+
+                <select id="taskPriority">
+                    <option value="Tinggi">Tinggi</option>
+                    <option value="Sedang" selected>Sedang</option>
+                    <option value="Rendah">Rendah</option>
+                </select>
+
+                <input type="date" id="taskDueDate">
+
+                <button type="submit">Simpan Tugas</button>
+            </form>
+        </section>
+
+        <!-- Daftar Tugas -->
+        <section class="task-section">
+            <div class="section-header">
+                <h2>Daftar Tugas</h2>
+            </div>
+
+            <div class="filters">
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Cari tugas..."
+                >
+
+                <select id="statusFilter">
+                    <option value="all">Semua Tugas</option>
+                    <option value="active">Belum Selesai</option>
+                    <option value="done">Selesai</option>
+                </select>
+            </div>
+
+            <div id="taskList">
+                <p>Memuat tugas...</p>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>TaskFlow - Praktikum Pemrograman Web</p>
+    </footer>
+
+</body>
+</html>
